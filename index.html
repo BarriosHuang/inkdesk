@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今日</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; color: #000; }
+  body {
+    font-family: "Songti SC", "STSong", Palatino, Georgia, serif;
+    padding: 0.7em 0.65em 1.1em;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  .mast td { padding: 0 0 0.12em; vertical-align: bottom; }
+  .month { font-size: 2.15em; line-height: 1; }
+  .lunar { text-align: right; font-size: 1.2em; }
+  .cal th, .cal td {
+    width: 14.28%;
+    text-align: center;
+    font-weight: normal;
+    font-size: 1.02em;
+    padding: 0.18em 0;
+  }
+  .cal .wd th { font-size: 0.75em; padding-bottom: 0.1em; }
+  .weekend { color: #555; }
+  .today { background: #000; color: #fff; }
+  .split { margin-top: 0.45em; border-top: 1px solid #000; }
+  .hero {
+    width: 52%;
+    font-size: 4.4em;
+    line-height: 0.85;
+    padding: 0.1em 0 0;
+    vertical-align: top;
+  }
+  .side {
+    vertical-align: top;
+    border-left: 1px solid #000;
+    padding: 0.32em 0 0.15em 0.5em;
+    font-size: 1.02em;
+    line-height: 1.35;
+  }
+  .side p { margin: 0; }
+  .side .cond { font-size: 1.3em; line-height: 1.2; }
+  .trend { margin-top: 0.1em; border-top: 1px solid #000; }
+  .trend td { text-align: center; padding: 0.28em 0 0.1em; }
+  .lab { display: block; font-size: 0.72em; }
+  .deg { display: block; font-size: 1.2em; }
+  .note {
+    margin: 0.4em 0 0;
+    padding-top: 0.35em;
+    border-top: 1px solid #000;
+    font-size: 1.22em;
+    line-height: 1.35;
+  }
+  .foot { margin: 0.45em 0 0; font-size: 0.72em; color: #333; }
+  .clock { font-size: 4.8em; line-height: 0.9; margin: 0.15em 0 0; }
+  .clockdate { font-size: 1.45em; margin: 0.25em 0 0; }
+  .title { font-size: 1.7em; line-height: 1; margin: 0; }
+  .row { border-top: 1px solid #000; padding: 0.42em 0 0.15em; }
+  .num { display: block; font-size: 0.72em; }
+  .item { display: block; font-size: 1.28em; line-height: 1.3; margin-top: 0.08em; }
+  .arttitle { font-size: 2em; line-height: 1.15; margin: 0.45em 0 0; }
+  .artist { font-size: 1.15em; margin: 0.3em 0 0; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<noscript>
+<table class="mast"><tr><td class="month">1月</td><td class="lunar">冬月廿四</td></tr></table>
+<p class="hero">5°</p>
+<p class="note">上午多云，下午转阴。</p>
+<p class="foot">武汉 · 打开脚本后显示整月日历</p>
+</noscript>
+<script>
+var WEEKDAYS = "一二三四五六日";
+var LUNAR_INFO = [0x04BD8,0x04AE0,0x0A570,0x054D5,0x0D260,0x0D950,0x16554,0x056A0,0x09AD0,0x055D2,0x04AE0,0x0A5B6,0x0A4D0,0x0D250,0x1D255,0x0B540,0x0D6A0,0x0ADA2,0x095B0,0x14977,0x04970,0x0A4B0,0x0B4B5,0x06A50,0x06D40,0x1AB54,0x02B60,0x09570,0x052F2,0x04970,0x06566,0x0D4A0,0x0EA50,0x06E95,0x05AD0,0x02B60,0x186E3,0x092E0,0x1C8D7,0x0C950,0x0D4A0,0x1D8A6,0x0B550,0x056A0,0x1A5B4,0x025D0,0x092D0,0x0D2B2,0x0A950,0x0B557,0x06CA0,0x0B550,0x15355,0x04DA0,0x0A5B0,0x14573,0x052B0,0x0A9A8,0x0E950,0x06AA0,0x0AEA6,0x0AB50,0x04B60,0x0AAE4,0x0A570,0x05260,0x0F263,0x0D950,0x05B57,0x056A0,0x096D0,0x04DD5,0x04AD0,0x0A4D0,0x0D4D4,0x0D250,0x0D558,0x0B540,0x0B6A0,0x195A6,0x095B0,0x049B0,0x0A974,0x0A4B0,0x0B27A,0x06A50,0x06D40,0x0AF46,0x0AB60,0x09570,0x04AF5,0x04970,0x064B0,0x074A3,0x0EA50,0x06B58,0x05AC0,0x0AB60,0x096D5,0x092E0,0x0C960,0x0D954,0x0D4A0,0x0DA50,0x07552,0x056A0,0x0ABB7,0x025D0,0x092D0,0x0CAB5,0x0A950,0x0B4A0,0x0BAA4,0x0AD50,0x055D9,0x04BA0,0x0A5B0,0x15176,0x052B0,0x0A930,0x07954,0x06AA0,0x0AD50,0x05B52,0x04B60,0x0A6E6,0x0A4E0,0x0D260,0x0EA65,0x0D530,0x05AA0,0x076A3,0x096D0,0x04AFB,0x04AD0,0x0A4D0,0x1D0B6,0x0D250,0x0D520,0x0DD45,0x0B5A0,0x056D0,0x055B2,0x049B0,0x0A577,0x0A4B0,0x0AA50,0x1B255,0x06D20,0x0ADA0,0x14B63,0x09370,0x049F8,0x04970,0x064B0,0x168A6,0x0EA50,0x06B20,0x1A6C4,0x0AAE0,0x0A2E0,0x0D2E3,0x0C960,0x0D557,0x0D4A0,0x0DA50,0x05D55,0x056A0,0x0A6D0,0x055D4,0x052D0,0x0A9B8,0x0A950,0x0B4A0,0x0B6A6,0x0AD50,0x055A0,0x0ABA4,0x0A5B0,0x052B0,0x0B273,0x06930,0x07337,0x06AA0,0x0AD50,0x14B55,0x04B60,0x0A570,0x054E4,0x0D160,0x0E968,0x0D520,0x0DAA0,0x16AA6,0x056D0,0x04AE0,0x0A9D4,0x0A2D0,0x0D150,0x0F252,0x0D520];
+var LUNAR_MONTHS = "正二三四五六七八九十冬腊";
+var LUNAR_DAYS = ["初一","初二","初三","初四","初五","初六","初七","初八","初九","初十","十一","十二","十三","十四","十五","十六","十七","十八","十九","二十","廿一","廿二","廿三","廿四","廿五","廿六","廿七","廿八","廿九","三十"];
+var MOCK = {
+  source: "sample",
+  place: "武汉",
+  temp: 5,
+  condition: "阴",
+  low: 1,
+  high: 6,
+  feelsLike: 2,
+  wind: "北风 1 级",
+  sentence: "上午多云，下午转阴。",
+  hours: [{label:"08",temp:1},{label:"11",temp:4},{label:"14",temp:6},{label:"17",temp:6},{label:"20",temp:4}],
+  work: ["上午把要发出去的事收成一件","下午只留一个还没做完的决定","晚上不把工作留在这一页"],
+  news: ["接口接上之前，这里是四条示例","每条只留一行","不放图片","失败时页面保持上次的内容"],
+  art: {title:"倒牛奶的女仆", artist:"维米尔", year:"1658", line:"光从左边来，屋子里没有第二个人。"}
+};
+var STATE = MOCK;
+var dataTimer = null;
+var clockTimer = null;
+
+function esc(value) {
+  return String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function pad(n) { return n < 10 ? "0" + n : String(n); }
+function clockText(d) { return d.getHours() + ":" + pad(d.getMinutes()); }
+function weekdayChar(d) { return WEEKDAYS.charAt((d.getDay() + 6) % 7); }
+function leapMonth(year) { return LUNAR_INFO[year - 1900] & 0xf; }
+function leapDays(year) {
+  if (!leapMonth(year)) return 0;
+  return (LUNAR_INFO[year - 1900] & 0x10000) ? 30 : 29;
+}
+function monthDays(year, month) {
+  return (LUNAR_INFO[year - 1900] & (0x10000 >> month)) ? 30 : 29;
+}
+function yearDays(year) {
+  var total = 348;
+  var bits = LUNAR_INFO[year - 1900];
+  var mask = 0x8000;
+  while (mask >= 0x10) {
+    if (bits & mask) total += 1;
+    mask >>= 1;
+  }
+  return total + leapDays(year);
+}
+function lunarText(d) {
+  var base = new Date(1900, 0, 31);
+  var offset = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - base) / 86400000);
+  var year = 1900;
+  var ydays;
+  while (year < 1900 + LUNAR_INFO.length) {
+    ydays = yearDays(year);
+    if (offset < ydays) break;
+    offset -= ydays;
+    year += 1;
+  }
+  var leap = leapMonth(year);
+  var month = 1;
+  var isLeap = false;
+  var days;
+  while (month <= 12) {
+    days = isLeap ? leapDays(year) : monthDays(year, month);
+    if (offset < days) break;
+    offset -= days;
+    if (leap && month === leap && !isLeap) isLeap = true;
+    else { isLeap = false; month += 1; }
+  }
+  if (month < 1 || month > 12 || offset < 0 || offset > 29) return "";
+  var name = LUNAR_MONTHS.charAt(month - 1) + "月" + LUNAR_DAYS[offset];
+  return isLeap ? "闰" + name : name;
+}
+function screenName() {
+  var path = location.pathname || "/";
+  var bits = path.split("/");
+  var i, name;
+  for (i = bits.length - 1; i >= 0; i--) {
+    name = bits[i];
+    if (!name || name === "index.html") continue;
+    if (name === "home" || name === "work" || name === "clock" || name === "news" || name === "art") return name;
+  }
+  return "home";
+}
+function monthGrid(d) {
+  var year = d.getFullYear();
+  var month = d.getMonth();
+  var first = new Date(year, month, 1).getDay();
+  var lead = (first + 6) % 7;
+  var count = new Date(year, month + 1, 0).getDate();
+  var cells = [];
+  var i, day, klass, wd;
+  for (i = 0; i < lead; i++) cells.push("<td></td>");
+  for (day = 1; day <= count; day++) {
+    wd = new Date(year, month, day).getDay();
+    klass = "";
+    if (day === d.getDate()) klass = "today";
+    else if (wd === 0 || wd === 6) klass = "weekend";
+    cells.push("<td" + (klass ? " class=\"" + klass + "\"" : "") + ">" + day + "</td>");
+  }
+  while (cells.length % 7) cells.push("<td></td>");
+  var heads = "";
+  for (i = 0; i < 7; i++) heads += "<th>" + WEEKDAYS.charAt(i) + "</th>";
+  var rows = "";
+  for (i = 0; i < cells.length; i += 7) rows += "<tr>" + cells.slice(i, i + 7).join("") + "</tr>";
+  return "<table class=\"cal\"><tr class=\"wd\">" + heads + "</tr>" + rows + "</table>";
+}
+function foot(d, data) {
+  var bits = [];
+  if (data.place) bits.push(esc(data.place));
+  bits.push(clockText(d));
+  if (data.source !== "live") bits.push("示例");
+  return "<p class=\"foot\">" + bits.join(" · ") + "</p>";
+}
+function renderHome(d, data) {
+  var side = "";
+  if (data.condition) side += "<p class=\"cond\">" + esc(data.condition) + "</p>";
+  if (data.low != null && data.high != null) side += "<p>" + esc(data.low) + "° – " + esc(data.high) + "°</p>";
+  if (data.feelsLike != null) side += "<p>体感 " + esc(data.feelsLike) + "°</p>";
+  if (data.wind) side += "<p>" + esc(data.wind) + "</p>";
+  var trend = "";
+  var hours = data.hours || [];
+  var i, cells = "";
+  for (i = 0; i < hours.length; i++) {
+    if (hours[i].temp == null) continue;
+    cells += "<td><span class=\"lab\">" + esc(hours[i].label) + "</span><span class=\"deg\">" + esc(hours[i].temp) + "°</span></td>";
+  }
+  if (cells) trend = "<table class=\"trend\"><tr>" + cells + "</tr></table>";
+  return "<table class=\"mast\"><tr><td class=\"month\">" + (d.getMonth() + 1) + "月</td><td class=\"lunar\">" + esc(lunarText(d)) + "</td></tr></table>"
+    + monthGrid(d)
+    + "<table class=\"split\"><tr><td class=\"hero\">" + (data.temp == null ? "" : esc(data.temp) + "°") + "</td><td class=\"side\">" + side + "</td></tr></table>"
+    + trend
+    + "<p class=\"note\">" + esc(data.sentence || "") + "</p>"
+    + foot(d, data);
+}
+function renderClock(d) {
+  return "<p class=\"clock\">" + esc(clockText(d)) + "</p>"
+    + "<p class=\"clockdate\">" + (d.getMonth() + 1) + "月" + d.getDate() + "日 · 周" + weekdayChar(d) + "</p>"
+    + "<p class=\"note\">" + esc(lunarText(d)) + "</p>";
+}
+function renderLines(title, lines, d, data) {
+  var html = "<p class=\"title\">" + esc(title) + "</p>";
+  var i;
+  for (i = 0; i < lines.length; i++) {
+    html += "<div class=\"row\"><span class=\"num\">" + (i + 1) + "</span><span class=\"item\">" + esc(lines[i]) + "</span></div>";
+  }
+  return html + foot(d, data);
+}
+function renderArt(d, data) {
+  var art = data.art || {};
+  return "<p class=\"title\">画报</p>"
+    + "<p class=\"arttitle\">" + esc(art.title || "") + "</p>"
+    + "<p class=\"artist\">" + esc(art.artist || "") + (art.year ? " · " + esc(art.year) : "") + "</p>"
+    + "<p class=\"note\">" + esc(art.line || "") + "</p>"
+    + foot(d, data);
+}
+function render() {
+  var d = new Date();
+  var name = screenName();
+  var html;
+  if (name === "clock") html = renderClock(d);
+  else if (name === "work") html = renderLines("工作", STATE.work || [], d, STATE);
+  else if (name === "news") html = renderLines("简报", STATE.news || [], d, STATE);
+  else if (name === "art") html = renderArt(d, STATE);
+  else html = renderHome(d, STATE);
+  document.getElementById("root").innerHTML = html;
+}
+function schedule(ms) {
+  if (dataTimer) clearTimeout(dataTimer);
+  dataTimer = setTimeout(load, ms);
+}
+function load() {
+  var xhr = new XMLHttpRequest();
+  xhr.open("GET", "/api/data", true);
+  xhr.timeout = 8000;
+  xhr.onreadystatechange = function () {
+    if (xhr.readyState !== 4) return;
+    if (xhr.status >= 200 && xhr.status < 300) {
+      try {
+        STATE = JSON.parse(xhr.responseText);
+        render();
+        schedule(300000);
+        return;
+      } catch (e) {}
+    }
+    render();
+    schedule(60000);
+  };
+  xhr.onerror = function () { render(); schedule(60000); };
+  xhr.ontimeout = xhr.onerror;
+  xhr.send();
+}
+render();
+load();
+clockTimer = setInterval(render, 60000);
+</script>
+</body>
+</html>
